@@ -204,22 +204,85 @@
             <div class="hns-top-banner-spacer"></div>
             <h1 class="hns-top-sticky-title">{{ displayPageTitle }}</h1>
             <div class="hns-top-banner-user-wrap">
-              <div v-if="hasActiveSession" class="banner-user-section">
-                <div class="banner-user-pill" :title="'Logged in as ' + loggedInUserDisplayText">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                    <circle cx="12" cy="7" r="4"></circle>
-                  </svg>
-                  <span><strong>{{ loggedInUserDisplayText }}</strong></span>
+              <div v-if="hasActiveSession" class="banner-user-section" ref="bannerUserDropdownRef">
+                <div class="user-account-dropdown-wrapper">
+                  <button
+                    type="button"
+                    class="user-round-avatar-btn"
+                    :class="{ 'is-active': isUserDropdownOpen }"
+                    @click.stop="toggleUserDropdown"
+                    :title="'Account (' + loggedInUserDisplayText + ')'"
+                    aria-label="User Account Menu"
+                    :aria-expanded="isUserDropdownOpen"
+                  >
+                    <div class="avatar-icon-circle">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                      </svg>
+                    </div>
+                    <span class="avatar-online-dot" title="Active"></span>
+                  </button>
+
+                  <transition name="user-dropdown-pop">
+                    <div v-if="isUserDropdownOpen" class="user-account-dropdown-menu" @click.stop>
+                      <div class="dropdown-caret-arrow"></div>
+
+                      <!-- 1. User Header Card -->
+                      <div class="dropdown-user-card">
+                        <div class="dropdown-card-avatar">
+                          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                          </svg>
+                        </div>
+                        <div class="dropdown-card-text">
+                          <div class="dropdown-card-status">
+                            <span class="status-green-dot"></span>
+                            <span>Signed In</span>
+                          </div>
+                          <div class="dropdown-card-username" :title="loggedInUserDisplayText">
+                            {{ loggedInUserDisplayText }}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="dropdown-menu-divider"></div>
+
+                      <!-- 2. Overall Feedback -->
+                      <button type="button" class="dropdown-menu-item-row feedback-row" @click="handleOverallFeedbackClick">
+                        <div class="item-icon-circle feedback-icon">
+                          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                            <path d="M12 7v2"></path>
+                            <path d="M12 13h.01"></path>
+                          </svg>
+                        </div>
+                        <span class="item-headline">Overall Feedback</span>
+                        <svg class="item-chevron" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                          <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                      </button>
+
+                      <div class="dropdown-menu-divider"></div>
+
+                      <!-- 3. Logout Button -->
+                      <button type="button" class="dropdown-menu-item-row logout-row" @click="handleDropdownLogout">
+                        <div class="item-icon-circle logout-icon">
+                          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                            <polyline points="16 17 21 12 16 7"></polyline>
+                            <line x1="21" y1="12" x2="9" y2="12"></line>
+                          </svg>
+                        </div>
+                        <span class="item-headline logout-text">Logout</span>
+                        <svg class="item-chevron logout-chevron" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                          <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                      </button>
+                    </div>
+                  </transition>
                 </div>
-                <button type="button" @click="handleLogout" class="banner-logout-btn" title="Logout">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-                    <polyline points="16 17 21 12 16 7"></polyline>
-                    <line x1="21" y1="12" x2="9" y2="12"></line>
-                  </svg>
-                  <span>Logout</span>
-                </button>
               </div>
             </div>
           </div>
@@ -228,23 +291,87 @@
         <div class="hns-page-container" :class="{ 'mobile-drawer-active': isMobileDrawerOpen, 'is-sidebar-hidden-active': isSidebarHidden }" @click="handleHtmlClick" style="display: flex; flex-direction: column;">
           <!-- Fallback Logged-in User Bar (Only when no top sticky banner is present) -->
         <div v-if="hasActiveSession && !hasValidPageTitle" class="logged-in-user-bar">
-          <div class="user-info-pill">
-            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-              <circle cx="12" cy="7" r="4"></circle>
-            </svg>
-            <span>
-              Logged in as: <strong>{{ loggedInUserDisplayText }}</strong>
-            </span>
+          <div class="fallback-user-bar-left">
+            <span class="fallback-user-bar-label">Portal</span>
           </div>
-          <button type="button" @click="handleLogout" class="user-logout-btn" title="Logout">
-            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-              <polyline points="16 17 21 12 16 7"></polyline>
-              <line x1="21" y1="12" x2="9" y2="12"></line>
-            </svg>
-            <span>Logout</span>
-          </button>
+          <div class="user-account-dropdown-wrapper" ref="fallbackUserDropdownRef">
+            <button
+              type="button"
+              class="user-round-avatar-btn fallback-avatar-btn"
+              :class="{ 'is-active': isFallbackUserDropdownOpen }"
+              @click.stop="toggleFallbackUserDropdown"
+              :title="'Account (' + loggedInUserDisplayText + ')'"
+              aria-label="User Account Menu"
+              :aria-expanded="isFallbackUserDropdownOpen"
+            >
+              <div class="avatar-icon-circle">
+                <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+              </div>
+              <span class="avatar-online-dot" title="Active"></span>
+            </button>
+
+            <transition name="user-dropdown-pop">
+              <div v-if="isFallbackUserDropdownOpen" class="user-account-dropdown-menu" @click.stop>
+                <div class="dropdown-caret-arrow"></div>
+
+                <!-- 1. User Header Card -->
+                <div class="dropdown-user-card">
+                  <div class="dropdown-card-avatar">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                      <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                  </div>
+                  <div class="dropdown-card-text">
+                    <div class="dropdown-card-status">
+                      <span class="status-green-dot"></span>
+                      <span>Signed In</span>
+                    </div>
+                    <div class="dropdown-card-username" :title="loggedInUserDisplayText">
+                      {{ loggedInUserDisplayText }}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="dropdown-menu-divider"></div>
+
+                <!-- 2. Overall Feedback -->
+                <button type="button" class="dropdown-menu-item-row feedback-row" @click="handleOverallFeedbackClick">
+                  <div class="item-icon-circle feedback-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                      <path d="M12 7v2"></path>
+                      <path d="M12 13h.01"></path>
+                    </svg>
+                  </div>
+                  <span class="item-headline">Overall Feedback</span>
+                  <svg class="item-chevron" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                  </svg>
+                </button>
+
+                <div class="dropdown-menu-divider"></div>
+
+                <!-- 3. Logout Button -->
+                <button type="button" class="dropdown-menu-item-row logout-row" @click="handleDropdownLogout">
+                  <div class="item-icon-circle logout-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                      <polyline points="16 17 21 12 16 7"></polyline>
+                      <line x1="21" y1="12" x2="9" y2="12"></line>
+                    </svg>
+                  </div>
+                  <span class="item-headline logout-text">Logout</span>
+                  <svg class="item-chevron logout-chevron" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                  </svg>
+                </button>
+              </div>
+            </transition>
+          </div>
         </div>
         <!-- Video Section -->
         <div v-if="embedUrl" class="video-section">
@@ -5398,12 +5525,54 @@ const handleHashOrPopState = () => {
   navigateToUrlTarget(true)
 }
 
+const isUserDropdownOpen = ref(false)
+const isFallbackUserDropdownOpen = ref(false)
+const bannerUserDropdownRef = ref(null)
+const fallbackUserDropdownRef = ref(null)
+
+const toggleUserDropdown = () => {
+  isUserDropdownOpen.value = !isUserDropdownOpen.value
+}
+
+const toggleFallbackUserDropdown = () => {
+  isFallbackUserDropdownOpen.value = !isFallbackUserDropdownOpen.value
+}
+
+const closeAllUserDropdowns = (e) => {
+  if (bannerUserDropdownRef.value && !bannerUserDropdownRef.value.contains(e.target)) {
+    isUserDropdownOpen.value = false
+  }
+  if (fallbackUserDropdownRef.value && !fallbackUserDropdownRef.value.contains(e.target)) {
+    isFallbackUserDropdownOpen.value = false
+  }
+}
+
+const handleOverallFeedbackClick = () => {
+  isUserDropdownOpen.value = false
+  isFallbackUserDropdownOpen.value = false
+  if (typeof fetchUserFeedbackHistory === 'function') {
+    fetchUserFeedbackHistory(true)
+  }
+  openFeedbackModal(
+    { page_title: 'Overall Feedback', section: 'Overall Feedback' },
+    'form',
+    { section: 'Overall Feedback' }
+  )
+}
+
+const handleDropdownLogout = () => {
+  isUserDropdownOpen.value = false
+  isFallbackUserDropdownOpen.value = false
+  handleLogout()
+}
+
 onMounted(() => {
   window.addEventListener('scroll', onScrollThrottled, { passive: true })
   window.addEventListener('resize', updateBannerHeight, { passive: true })
   window.addEventListener('resize', scheduleVerticalTabHeightUpdate, { passive: true })
   window.addEventListener('hashchange', handleHashOrPopState)
   window.addEventListener('popstate', handleHashOrPopState)
+  document.addEventListener('click', closeAllUserDropdowns)
   updateBannerHeight()
   scheduleVerticalTabHeightUpdate()
   if (typeof document !== 'undefined' && document.fonts && document.fonts.ready) {
@@ -5421,6 +5590,7 @@ onUnmounted(() => {
   window.removeEventListener('resize', scheduleVerticalTabHeightUpdate)
   window.removeEventListener('hashchange', handleHashOrPopState)
   window.removeEventListener('popstate', handleHashOrPopState)
+  document.removeEventListener('click', closeAllUserDropdowns)
   if (bannerResizeObserver) {
     bannerResizeObserver.disconnect()
     bannerResizeObserver = null
@@ -5561,20 +5731,34 @@ onUnmounted(() => {
 }
 
 @media (max-width: 900px) {
+  .hns-top-sticky-banner {
+    padding: 0.65rem 1rem !important;
+  }
   .hns-top-banner-content {
-    flex-direction: column;
-    gap: 0.5rem;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 0.75rem !important;
   }
   .hns-top-banner-spacer {
-    display: none;
+    display: none !important;
   }
   .hns-top-sticky-title {
-    font-size: 1.25rem;
-    white-space: normal;
+    font-size: 1.1rem !important;
+    line-height: 1.25 !important;
+    text-align: left !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
   }
   .hns-top-banner-user-wrap {
-    justify-content: center;
-    width: 100%;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    display: flex !important;
+    justify-content: flex-end !important;
+    align-items: center !important;
   }
 }
 
@@ -9053,4 +9237,355 @@ onUnmounted(() => {
   left: auto;
   border-color: #e2e8f0 transparent transparent transparent;
 }
+
+
+/* ==========================================================================
+   PREMIUM USER ACCOUNT DROPDOWN (HEADER & FALLBACK)
+   ========================================================================== */
+
+.user-account-dropdown-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Round User Avatar Trigger Button */
+.user-round-avatar-btn {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.14) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #ffffff;
+  cursor: pointer;
+  padding: 0;
+  margin: 0;
+  outline: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16), inset 0 1px 1px rgba(255, 255, 255, 0.4);
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.user-round-avatar-btn:hover {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0.22) 100%);
+  border-color: #ffffff;
+  transform: translateY(-1px) scale(1.05);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22), inset 0 1px 1px rgba(255, 255, 255, 0.6);
+}
+
+.user-round-avatar-btn.is-active {
+  background: #ffffff;
+  color: #1e3a8a;
+  border-color: #ffffff;
+  transform: translateY(0) scale(1.02);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35), 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.avatar-icon-circle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.avatar-online-dot {
+  position: absolute;
+  bottom: 0px;
+  right: 0px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #22c55e;
+  border: 2px solid #1e3a8a;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.user-round-avatar-btn.fallback-avatar-btn {
+  background: #ffffff;
+  border: 1.5px solid #cbd5e1;
+  color: #1e3a8a;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.user-round-avatar-btn.fallback-avatar-btn:hover,
+.user-round-avatar-btn.fallback-avatar-btn.is-active {
+  background: #eff6ff;
+  border-color: #3b82f6;
+  color: #1d4ed8;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15);
+}
+
+.user-round-avatar-btn.fallback-avatar-btn .avatar-online-dot {
+  border-color: #ffffff;
+}
+
+/* Floating Dropdown Card */
+.user-account-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 14px);
+  right: 0;
+  width: 270px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  box-shadow: 0 20px 45px -10px rgba(15, 23, 42, 0.22), 0 4px 16px -4px rgba(15, 23, 42, 0.08);
+  padding: 10px;
+  z-index: 1050;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: #1e293b;
+  text-align: left;
+  box-sizing: border-box;
+}
+
+/* Dropdown Caret Arrow */
+.dropdown-caret-arrow {
+  position: absolute;
+  top: -7px;
+  right: 14px;
+  width: 12px;
+  height: 12px;
+  background: #f8fafc;
+  border-left: 1px solid #e2e8f0;
+  border-top: 1px solid #e2e8f0;
+  transform: rotate(45deg);
+  z-index: 1;
+}
+
+/* 1. User Header Card */
+.dropdown-user-card {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  margin-bottom: 4px;
+}
+
+.dropdown-card-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 3px 8px rgba(37, 99, 235, 0.35);
+}
+
+.dropdown-card-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.dropdown-card-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #059669;
+}
+
+.status-green-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #10b981;
+  display: inline-block;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+}
+
+.dropdown-card-username {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 1px;
+}
+
+.dropdown-menu-divider {
+  height: 1px;
+  background: #f1f5f9;
+  margin: 4px 6px;
+}
+
+/* 2 & 3. Menu Item Rows */
+.dropdown-menu-item-row {
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 11px 14px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+  box-sizing: border-box;
+  font-family: inherit;
+  outline: none;
+}
+
+.item-icon-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.16s ease;
+}
+
+.item-icon-circle.feedback-icon {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.item-icon-circle.logout-icon {
+  background: #fef2f2;
+  color: #ef4444;
+}
+
+.item-headline {
+  font-size: 15.5px;
+  font-weight: 600;
+  color: #1e293b;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.item-chevron {
+  color: #cbd5e1;
+  flex-shrink: 0;
+  transition: transform 0.16s ease, color 0.16s ease;
+}
+
+/* Hover States */
+.dropdown-menu-item-row.feedback-row:hover {
+  background: #f8fafc;
+  transform: translateX(2px);
+}
+
+.dropdown-menu-item-row.feedback-row:hover .item-icon-circle.feedback-icon {
+  background: #dbeafe;
+  color: #1d4ed8;
+  transform: scale(1.05);
+}
+
+.dropdown-menu-item-row.feedback-row:hover .item-headline {
+  color: #1d4ed8;
+}
+
+.dropdown-menu-item-row.feedback-row:hover .item-chevron {
+  color: #3b82f6;
+  transform: translateX(2px);
+}
+
+.dropdown-menu-item-row.logout-row:hover {
+  background: #fef2f2;
+  transform: translateX(2px);
+}
+
+.dropdown-menu-item-row.logout-row:hover .item-icon-circle.logout-icon {
+  background: #fee2e2;
+  color: #dc2626;
+  transform: scale(1.05);
+}
+
+.dropdown-menu-item-row.logout-row .item-headline.logout-text {
+  color: #dc2626;
+}
+
+.dropdown-menu-item-row.logout-row:hover .item-chevron.logout-chevron {
+  color: #ef4444;
+  transform: translateX(2px);
+}
+
+/* Pop Animation */
+.user-dropdown-pop-enter-active,
+.user-dropdown-pop-leave-active {
+  transition: opacity 0.18s cubic-bezier(0.16, 1, 0.3, 1), transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  transform-origin: top right;
+}
+
+.user-dropdown-pop-enter-from,
+.user-dropdown-pop-leave-to {
+  opacity: 0;
+  transform: scale(0.92) translateY(-8px);
+}
+
+/* Responsive Dropdown for Mobile */
+@media (max-width: 600px) {
+  .user-round-avatar-btn {
+    width: 38px;
+    height: 38px;
+  }
+
+  .user-account-dropdown-menu {
+    width: min(265px, calc(100vw - 20px)) !important;
+    max-width: calc(100vw - 20px) !important;
+    right: -2px !important;
+    left: auto !important;
+    top: calc(100% + 10px) !important;
+    padding: 8px !important;
+    border-radius: 14px !important;
+  }
+
+  .dropdown-caret-arrow {
+    right: 15px !important;
+  }
+
+  .dropdown-user-card {
+    padding: 10px 12px !important;
+    gap: 10px !important;
+  }
+
+  .dropdown-card-avatar {
+    width: 36px !important;
+    height: 36px !important;
+  }
+
+  .dropdown-card-username {
+    font-size: 14px !important;
+  }
+
+  .dropdown-menu-item-row {
+    padding: 10px 12px !important;
+    gap: 12px !important;
+  }
+
+  .item-icon-circle {
+    width: 36px !important;
+    height: 36px !important;
+    border-radius: 9px !important;
+  }
+
+  .item-headline {
+    font-size: 14.5px !important;
+  }
+}
+
 </style>

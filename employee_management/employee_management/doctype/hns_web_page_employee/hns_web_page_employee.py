@@ -7,27 +7,10 @@ from frappe.model.document import Document
 class HnsWebPageEmployee(Document):
 	def validate(self):
 		self.sync_enable_disable()
-		self.validate_unique_user_email()
 
 	def on_update(self):
 		if not self.web_code:
 			self.db_set('web_code', self.name)
-
-	def validate_unique_user_email(self):
-		try:
-			if not self.user_email:
-				return
-			email = self.user_email.strip()
-			existing = frappe.db.get_value(
-				"Hns Web Page Employee",
-				{"user_email": email, "name": ["!=", self.name]},
-				"name"
-			)
-			if existing:
-				frappe.throw(frappe._("User Email {0} already exists in Employee {1}.").format(email, existing))
-		except Exception as e:
-			frappe.log_error(f"Error validating user email: {str(e)}", "HnsWebPageEmployee.validate_unique_user_email")
-			raise
 
 	def sync_enable_disable(self):
 		try:
